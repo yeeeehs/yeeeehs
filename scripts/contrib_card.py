@@ -5,7 +5,7 @@ USER = sys.argv[1] if len(sys.argv) > 1 else "yeeeehs"
 OUT = sys.argv[2] if len(sys.argv) > 2 else "contrib.svg"
 SRC = sys.argv[3] if len(sys.argv) > 3 else None  # 테스트용 로컬 HTML
 
-PALETTE = ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"]
+PALETTE = ["#ebedf0", "#c2cdd6", "#85a1b7", "#507a9b", "#3a607e"]
 FONT = "-apple-system, 'Segoe UI', 'Noto Sans KR', 'Malgun Gothic', sans-serif"
 
 
@@ -60,6 +60,11 @@ def fmt(d):
     return d.strftime("%b %-d") if d else "-"
 
 
+def level(c):
+    # 기여 수에 따른 색 단계 (0~4)
+    return 0 if c == 0 else 1 if c < 3 else 2 if c < 7 else 3 if c < 15 else 4
+
+
 def build(days):
     total = sum(c for _, _, c in days)
     cur, (cs, ce), longest, (ls, le) = streaks(days)
@@ -76,15 +81,15 @@ def build(days):
     o.append(f'<g font-family="{FONT}">')
     # 통계 3칸
     stats = [(f"{total:,}", "Total Contributions", f"{fmt(first)} – Present", "#1f2328"),
-             (f"{cur}", "Current Streak", f"{fmt(cs)} – {fmt(ce)}" if cur else "-", "#2da44e"),
+             (f"{cur}", "Current Streak", f"{fmt(cs)} – {fmt(ce)}" if cur else "-", "#1f2328"),
              (f"{longest}", "Longest Streak", f"{fmt(ls)} – {fmt(le)}" if longest else "-", "#1f2328")]
     for k, (num, label, sub, col) in enumerate(stats):
         cx = W * (k * 2 + 1) / 6
         if k == 1:
-            o.append(f'<circle cx="{cx}" cy="70" r="38" fill="none" stroke="#2da44e" stroke-width="5"/>')
+            o.append(f'<circle cx="{cx}" cy="70" r="38" fill="none" stroke="#5b81bb" stroke-width="5"/>')
             o.append(f'<text x="{cx}" y="81" text-anchor="middle" font-size="30" font-weight="700" fill="{col}">{num}</text>')
-            o.append(f'<text x="{cx}" y="134" text-anchor="middle" font-size="14" font-weight="600" fill="#2da44e">{label}</text>')
-            o.append(f'<text x="{cx}" y="153" text-anchor="middle" font-size="11.5" fill="#6e7781">{html.escape(sub)}</text>')
+            o.append(f'<text x="{cx}" y="134" text-anchor="middle" font-size="14" fill="#57606a">{label}</text>')
+            o.append(f'<text x="{cx}" y="153" text-anchor="middle" font-size="11.5" fill="#8c959f">{html.escape(sub)}</text>')
         else:
             o.append(f'<text x="{cx}" y="82" text-anchor="middle" font-size="32" font-weight="700" fill="{col}">{num}</text>')
             o.append(f'<text x="{cx}" y="120" text-anchor="middle" font-size="14" fill="#57606a">{label}</text>')
@@ -99,7 +104,7 @@ def build(days):
         wk = (d - first_sun).days // 7
         dow = (d.weekday() + 1) % 7
         x = gx + wk * (cell + gap); y = gy + dow * (cell + gap)
-        o.append(f'<rect x="{x:.1f}" y="{y}" width="{cell}" height="{cell}" rx="2.5" fill="{PALETTE[min(lv,4)]}"><title>{d}: {c}</title></rect>')
+        o.append(f'<rect x="{x:.1f}" y="{y}" width="{cell}" height="{cell}" rx="2.5" fill="{PALETTE[level(c)]}"><title>{d}: {c}</title></rect>')
         if d.day <= 7 and dow == 0 and d.month != last_month:
             last_month = d.month
             o.append(f'<text x="{x:.1f}" y="{gy-8}" font-size="11" fill="#57606a">{d.strftime("%b")}</text>')
